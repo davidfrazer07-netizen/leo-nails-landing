@@ -32,6 +32,7 @@
   html {
     background-color: var(--cream);
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
 
   body {
@@ -45,18 +46,29 @@
 
   .font-display { font-family: 'Cinzel', 'Playfair Display', serif; }
 
-  /* Wordmark trailing mark: in place of a plain typographic period, the dot
-     above the "i" in "Nails" is replaced by a tiny inline SVG painted-nail
-     glyph, a small brand touch that still reads cleanly at nav-bar size. */
-  .wordmark-dot {
-    display: inline-flex;
-    width: 0.42em;
-    height: 0.42em;
-    margin-left: 0.06em;
-    vertical-align: 0.48em;
+  /* Wordmark nail mark: the dot of the "i" in "Nails" is replaced by a tiny
+     inline SVG painted-nail glyph, sitting directly above that letter's
+     stem - not floating after the whole word. The "i" itself is rendered
+     dotless (U+0131) so the glyph is the only mark above it, never a second
+     dot layered alongside the real one. .wordmark-i is the positioning
+     anchor for that single letter; .wordmark-nail is absolutely placed
+     relative to it. */
+  .wordmark-i {
+    position: relative;
+    display: inline-block;
   }
 
-  .wordmark-dot svg {
+  .wordmark-nail {
+    position: absolute;
+    top: -0.05em;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0.46em;
+    height: 0.46em;
+    pointer-events: none;
+  }
+
+  .wordmark-nail svg {
     display: block;
     width: 100%;
     height: 100%;
@@ -85,6 +97,19 @@
      theme tokens, so hover variants on our custom color names (ink/tan/cream)
      need explicit rules here. */
   .hover\:text-ink:hover { color: var(--ink); }
+
+  /* Hero height: Tailwind's min-h-screen utility resolves to a plain
+     100vh, which on mobile Safari/Chrome recalculates every time the
+     address bar/toolbar shows or hides while scrolling - the flex-centered
+     hero content visibly jumps as that happens. 100svh ("small viewport
+     height") stays pinned to the smallest possible viewport (chrome always
+     assumed visible), so it never changes mid-scroll. Browsers that don't
+     understand svh simply ignore the second declaration and keep the vh
+     fallback above it. */
+  #hero {
+    min-height: 100vh;
+    min-height: 100svh;
+  }
 
   /* Nav */
   #nav.scrolled {
@@ -461,6 +486,12 @@
     gap: 20px;
   }
 
+  /* Grid items default to min-width: auto, which refuses to shrink below
+     the intrinsic content size of what's inside - and input[type=date]'s
+     native calendar-icon + locale text has an intrinsic width that can be
+     wider than a narrow mobile track, pushing the field past its border. */
+  .bf-row > div { min-width: 0; }
+
   @media (max-width: 480px) {
     .bf-row { grid-template-columns: 1fr; }
   }
@@ -507,6 +538,17 @@
   }
 
   #booking-form select option { background: #0B1320; color: var(--cream); }
+
+  /* input[type=date]'s shadow-DOM internal layout (day/month/year segments
+     plus the calendar-picker icon) can render wider than the box's own
+     width:100%, spilling past the container edge on narrow screens. Forcing
+     min-width: 0 lets it actually shrink to the track, and overflow: hidden
+     clips the shadow content to the box instead of letting it push it wide. */
+  #booking-form input[type="date"] {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
 
   #booking-form input::placeholder,
   #booking-form textarea::placeholder { color: rgba(253,251,247,0.4); }
@@ -633,19 +675,65 @@
     pointer-events: none;
   }
 
-  #splash .splash-word {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(28px, 5vw, 44px);
-    color: var(--ink);
-    letter-spacing: -0.01em;
-    margin: 0;
-    opacity: 0;
-    transform: scale(0.92);
-    animation: splash-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  /* The splash's progress indicator IS the illustration: a line-art finger
+     with an empty nail outline that fills with polish color from the base
+     of the nail up to the tip, standing in for 0%-100% load progress. No
+     bar, no number, anywhere. */
+  #splash .splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
   }
 
-  @keyframes splash-in {
-    to { opacity: 1; transform: scale(1); }
+  #splash .splash-nail-art {
+    width: clamp(56px, 16vw, 88px);
+    height: auto;
+    opacity: 0;
+    animation: splash-art-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes splash-art-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .splash-finger,
+  .splash-nailbed {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2;
+    opacity: 0.5;
+  }
+
+  /* Bottom-anchored fill: y decreases from 72 to 14 while height grows from
+     0 to 58, so y + height stays 72 throughout - the polish base never
+     moves, only the top edge climbs toward the tip. Clipped to the nail's
+     rounded outline so it never shows square corners past the nail shape. */
+  .splash-fill {
+    fill: #C9899B;
+    animation: nail-fill 850ms cubic-bezier(0.65, 0, 0.35, 1) 250ms forwards;
+  }
+
+  @keyframes nail-fill {
+    from { y: 72px; height: 0px; }
+    to { y: 14px; height: 58px; }
+  }
+
+  #splash .splash-word {
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin: 0;
+    opacity: 0;
+    animation: splash-word-in 0.6s ease forwards;
+    animation-delay: 550ms;
+  }
+
+  @keyframes splash-word-in {
+    to { opacity: 0.65; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -670,7 +758,19 @@
 </div>
 
 <div id="splash" role="presentation" aria-hidden="true">
-  <p class="splash-word">Leo Nails<span class="wordmark-dot" aria-hidden="true"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></p>
+  <div class="splash-inner">
+    <svg class="splash-nail-art" viewBox="0 0 96 180" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="nailClip">
+          <rect x="28" y="14" width="40" height="58" rx="20" ry="20"></rect>
+        </clipPath>
+      </defs>
+      <path class="splash-finger" d="M22 176 C22 120 26 76 30 68 L30 24 C30 14 38 6 48 6 C58 6 66 14 66 24 L66 68 C70 76 74 120 74 176"></path>
+      <rect class="splash-nailbed" x="28" y="14" width="40" height="58" rx="20" ry="20"></rect>
+      <rect class="splash-fill" x="28" y="72" width="40" height="0" clip-path="url(#nailClip)"></rect>
+    </svg>
+    <p class="splash-word">Leo Na<span class="wordmark-i">&#305;<span class="wordmark-nail"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></span>ls</p>
+  </div>
 </div>
 <script>
   (function () {
@@ -692,15 +792,15 @@
       splash.addEventListener('transitionend', function () { splash.remove(); }, { once: true });
     }
 
-    // Hold briefly so the wordmark reads as a deliberate beat, not a flash,
-    // then fade out to reveal the hero. A fixed timer (rather than gating on
-    // font/image load) keeps this snappy and predictable on any connection.
-    window.setTimeout(dismiss, 950);
+    // Hold long enough for the nail-fill animation (850ms + 250ms delay) to
+    // finish painting before we fade out - the fill itself is the progress
+    // indicator, so the splash must not leave before it completes.
+    window.setTimeout(dismiss, 1150);
   })();
 </script>
 
 <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-5 transition-all duration-300" id="nav" role="navigation" aria-label="Main navigation">
-  <a href="#" class="text-ink font-display text-xl md:text-2xl tracking-tight" aria-label="Leo Nails home">Leo Nails<span class="wordmark-dot" aria-hidden="true"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></a>
+  <a href="#" class="text-ink font-display text-xl md:text-2xl tracking-tight" aria-label="Leo Nails home"><span aria-hidden="true">Leo Na<span class="wordmark-i">&#305;<span class="wordmark-nail"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></span>ls</span></a>
   <div class="hidden md:flex items-center gap-10">
     <a href="#services" class="text-ink/70 text-xs uppercase tracking-[2.75px] transition-colors hover:text-ink">SERVICES</a>
     <a href="#portfolio" class="text-ink/70 text-xs uppercase tracking-[2.75px] transition-colors hover:text-ink">PORTFOLIO</a>
@@ -938,7 +1038,7 @@
 
 <footer role="contentinfo">
   <div class="footer-inner">
-    <p class="footer-wordmark">Leo Nails<span class="wordmark-dot" aria-hidden="true"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></p>
+    <p class="footer-wordmark" aria-label="Leo Nails"><span aria-hidden="true">Leo Na<span class="wordmark-i">&#305;<span class="wordmark-nail"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></span>ls</span></p>
     <p class="footer-copyright">© 2026 · MANCHESTER, UNITED KINGDOM</p>
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="#" class="footer-link">INSTAGRAM</a>
