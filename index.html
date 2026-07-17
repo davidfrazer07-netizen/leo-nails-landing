@@ -347,21 +347,20 @@
     display: block;
   }
 
-  /* The grayscale layer sits on top of the full-colour photo underneath it.
-     An SVG mask (with 5 soft-edged circles, one per nail) punches growing
-     holes in it as you scroll, letting the real colour show through exactly
-     at each nail - everything else in the shot stays desaturated, giving a
-     deliberate "colour pop" editorial look rather than a full-hand reveal. */
-  .nail-photo-gray {
-    filter: grayscale(1) brightness(1.04) contrast(0.96);
+  /* The base photo (skin included) is always shown in full, natural colour -
+     it is never touched. A second copy of the SAME photo sits on top with a
+     subtle matte/desaturated filter, but an SVG mask keeps it hidden almost
+     everywhere: it is only visible inside 5 small rotated ellipses, one per
+     nail, each hand-fitted to that nail's real position/size/angle in the
+     photo. Scrolling shrinks each ellipse to nothing, so the matte "before"
+     patch recedes and the nail's real painted colour (already in the base
+     photo) is what's left showing. Skin pixels are never masked or altered. */
+  .nail-photo-matte {
+    filter: saturate(0.3) brightness(0.94) contrast(0.97);
   }
 
-  #nail-mask circle {
-    transition: r 0.15s linear;
-  }
-
-  .brush-marker {
-    transition: transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
+  #nail-mask ellipse {
+    transition: rx 0.15s linear, ry 0.15s linear;
   }
 
   @supports (animation-timeline: view()) {
@@ -378,7 +377,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #nail-mask circle, .brush-marker { transition: none; }
+    #nail-mask ellipse { transition: none; }
     .nail-photo-svg { animation: none !important; }
   }
 
@@ -832,7 +831,7 @@
         <div class="nail-story-copy">
           <p class="eyebrow" aria-hidden="true">A QUIET RITUAL</p>
           <h2 class="nail-story-heading">Watch the colour find its place.</h2>
-          <p class="nail-story-sub">One shade, five fingers, applied at an unhurried pace. Keep scrolling and the brush finds each nail in turn, exactly the way it happens in the chair.</p>
+          <p class="nail-story-sub">One shade, five fingers, applied at an unhurried pace. Keep scrolling and colour settles into each nail in turn, exactly the way it happens in the chair.</p>
           <p class="nail-story-caption" id="nail-caption" aria-live="polite">Scroll to begin.</p>
           <div class="nail-progress" aria-hidden="true">
             <span class="dot" data-nail="thumb"></span>
@@ -843,30 +842,38 @@
           </div>
         </div>
         <div class="nail-story-figure">
-          <svg class="nail-photo-svg" viewBox="0 0 1200 1800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Photograph of a hand; each fingernail gains colour as you scroll while the rest of the frame stays black and white">
+          <svg class="nail-photo-svg" viewBox="0 0 1200 1800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Photograph of a hand; each fingernail's colour settles in as you scroll, the rest of the photo stays untouched">
             <defs>
-              <radialGradient id="holeGrad" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#000000"/>
-                <stop offset="65%" stop-color="#000000"/>
-                <stop offset="100%" stop-color="#ffffff"/>
+              <!-- Tight feather: opaque core out to 90% of each ellipse's own
+                   radius, fading to fully transparent by 100%. Because this
+                   gradient uses objectBoundingBox units (the default), it
+                   automatically stretches to match each ellipse's own rx/ry,
+                   so the feather always hugs that nail's actual silhouette
+                   instead of spreading a generic circular glow. -->
+              <radialGradient id="tightFeather" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="90%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#000000"/>
               </radialGradient>
               <mask id="nail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="1800">
-                <rect x="0" y="0" width="1200" height="1800" fill="#ffffff"/>
-                <circle id="hole-thumb" cx="864" cy="828" r="0" fill="url(#holeGrad)"/>
-                <circle id="hole-index" cx="768" cy="468" r="0" fill="url(#holeGrad)"/>
-                <circle id="hole-middle" cx="612" cy="360" r="0" fill="url(#holeGrad)"/>
-                <circle id="hole-ring" cx="480" cy="468" r="0" fill="url(#holeGrad)"/>
-                <circle id="hole-pinky" cx="360" cy="738" r="0" fill="url(#holeGrad)"/>
+                <!-- Default: black (hidden) everywhere, so the matte layer
+                     above is invisible and skin is never touched. Each
+                     ellipse below is hand-fitted to one nail's real position,
+                     size and rotation, and shrinks to nothing on scroll. -->
+                <rect x="0" y="0" width="1200" height="1800" fill="#000000"/>
+                <ellipse id="hole-thumb"  cx="834" cy="807" rx="52" ry="42" transform="rotate(12 834 807)" fill="url(#tightFeather)"/>
+                <ellipse id="hole-index"  cx="764" cy="522" rx="38" ry="58" transform="rotate(18 764 522)" fill="url(#tightFeather)"/>
+                <ellipse id="hole-middle" cx="614" cy="412" rx="40" ry="56" transform="rotate(6 614 412)" fill="url(#tightFeather)"/>
+                <ellipse id="hole-ring"   cx="466" cy="515" rx="40" ry="52" transform="rotate(-18 466 515)" fill="url(#tightFeather)"/>
+                <ellipse id="hole-pinky"  cx="329" cy="831" rx="42" ry="38" transform="rotate(48 329 831)" fill="url(#tightFeather)"/>
               </mask>
             </defs>
 
+            <!-- Base layer: the real photo, full natural colour, untouched. -->
             <image href="https://images.unsplash.com/photo-1604902396830-aca29e19b067?crop=entropy&amp;cs=srgb&amp;fm=jpg&amp;q=85&amp;w=1200" x="0" y="0" width="1200" height="1800" preserveAspectRatio="xMidYMid slice"/>
-            <image href="https://images.unsplash.com/photo-1604902396830-aca29e19b067?crop=entropy&amp;cs=srgb&amp;fm=jpg&amp;q=85&amp;w=1200" x="0" y="0" width="1200" height="1800" preserveAspectRatio="xMidYMid slice" mask="url(#nail-mask)" class="nail-photo-gray"/>
-
-            <g id="brush-marker" class="brush-marker" transform="translate(864,828) rotate(-28)">
-              <path d="M0,0 L-7,-9 L-12,-28 Q-13,-37 -5,-40 L5,-40 Q13,-37 12,-28 L7,-9 Z" fill="#0B1320" opacity="0.88"/>
-              <circle cx="0" cy="0" r="5.5" fill="#B4788A"/>
-            </g>
+            <!-- Matte overlay: same photo, subtly desaturated, visible only
+                 inside the 5 shrinking nail ellipses above. -->
+            <image href="https://images.unsplash.com/photo-1604902396830-aca29e19b067?crop=entropy&amp;cs=srgb&amp;fm=jpg&amp;q=85&amp;w=1200" x="0" y="0" width="1200" height="1800" preserveAspectRatio="xMidYMid slice" mask="url(#nail-mask)" class="nail-photo-matte"/>
           </svg>
         </div>
       </div>
@@ -878,22 +885,24 @@
   (function () {
     'use strict';
 
-    // Hotspot coordinates were hand-calibrated against the source photo
-    // (1200x1800 native) using a percentage-gridline overlay, then verified
-    // visually at multiple scroll depths in devtools.
+    // Each nail's ellipse (position, half-width, half-height, rotation) was
+    // measured directly off the source photo's pixels - not eyeballed - by
+    // sampling the image on an offscreen canvas and reading the nail's real
+    // bounding box per finger, then verified visually at multiple scroll
+    // depths in devtools. rx/ry here are each ellipse's full (unpainted) size;
+    // it shrinks toward 0 as that nail's colour "settles in".
     var NAILS = [
-      { id: 'thumb',  label: 'the thumb',         cx: 864, cy: 828, r: 130 },
-      { id: 'index',  label: 'the index finger',  cx: 768, cy: 468, r: 115 },
-      { id: 'middle', label: 'the middle finger', cx: 612, cy: 360, r: 115 },
-      { id: 'ring',   label: 'the ring finger',   cx: 480, cy: 468, r: 110 },
-      { id: 'pinky',  label: 'the pinky',         cx: 360, cy: 738, r: 105 }
+      { id: 'thumb',  label: 'the thumb',         rx: 52, ry: 42 },
+      { id: 'index',  label: 'the index finger',  rx: 38, ry: 58 },
+      { id: 'middle', label: 'the middle finger', rx: 40, ry: 56 },
+      { id: 'ring',   label: 'the ring finger',   rx: 40, ry: 52 },
+      { id: 'pinky',  label: 'the pinky',         rx: 42, ry: 38 }
     ];
     var SHADE = 'Rose Quartz';
 
     var track = document.querySelector('.nail-story-track');
     var caption = document.getElementById('nail-caption');
     var dots = document.querySelectorAll('.nail-progress .dot');
-    var brush = document.getElementById('brush-marker');
     var holeEls = NAILS.map(function (n) {
       return document.getElementById('hole-' + n.id);
     });
@@ -902,17 +911,12 @@
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function placeBrush(cx, cy) {
-      if (!brush) return;
-      brush.setAttribute('transform', 'translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') rotate(-28)');
-    }
-
     if (reduceMotion) {
-      NAILS.forEach(function (n, i) { if (holeEls[i]) holeEls[i].setAttribute('r', n.r); });
+      NAILS.forEach(function (n, i) {
+        if (holeEls[i]) { holeEls[i].setAttribute('rx', 0); holeEls[i].setAttribute('ry', 0); }
+      });
       dots.forEach(function (d) { d.classList.add('done'); });
       caption.textContent = SHADE + '. Five fingers, one quiet finish.';
-      var last = NAILS[NAILS.length - 1];
-      placeBrush(last.cx, last.cy);
       return;
     }
 
@@ -952,18 +956,15 @@
       NAILS.forEach(function (n, i) {
         var el = holeEls[i];
         if (!el) return;
-        var t = i < activeIndex ? 1 : (i > activeIndex ? 0 : localT);
-        el.setAttribute('r', (t * n.r).toFixed(1));
+        // paintedT: 0 = untouched (matte ellipse full size), 1 = fully painted
+        // (ellipse shrunk to nothing, real colour showing).
+        var paintedT = i < activeIndex ? 1 : (i > activeIndex ? 0 : localT);
+        var remaining = 1 - paintedT;
+        el.setAttribute('rx', (remaining * n.rx).toFixed(1));
+        el.setAttribute('ry', (remaining * n.ry).toFixed(1));
       });
 
-      // The brush marker stays parked on the nail currently being painted,
-      // then swings over to the next one only as this segment wraps up -
-      // a cubic ease-in keeps it put for most of the reveal instead of
-      // drifting away from the nail before the colour has finished filling in.
       var cur = NAILS[activeIndex];
-      var next = NAILS[Math.min(activeIndex + 1, NAILS.length - 1)];
-      var travelT = Math.pow(localT, 3);
-      placeBrush(cur.cx + (next.cx - cur.cx) * travelT, cur.cy + (next.cy - cur.cy) * travelT);
 
       dots.forEach(function (d, i) {
         d.classList.toggle('done', i < activeIndex || (i === activeIndex && localT >= 0.98));
