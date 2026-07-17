@@ -8,7 +8,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.tailwindcss.com"></script>
 
@@ -26,14 +26,14 @@
 
   body {
     font-family: 'Outfit', sans-serif;
-    background: var(--cream);
+    background: transparent; /* the fixed .bg-scroll photo layer supplies the page backdrop */
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  .font-serif { font-family: 'Playfair Display', serif; }
+  .font-serif { font-family: 'Cinzel', 'Playfair Display', serif; }
 
   /* Wordmark trailing period, styled smaller and lighter, matching the
      reference site's "Leo Nails." treatment. */
@@ -211,174 +211,53 @@
     html { scroll-behavior: auto; }
   }
 
-  /* ============ NAIL STORY (signature scroll feature) ============ */
-  .nail-story {
-    position: relative;
-    background: var(--cream);
-  }
-
-  .nail-story-track {
-    position: relative;
-    height: 550vh;
-  }
-
-  @media (max-width: 640px) {
-    .nail-story-track { height: 420vh; }
-  }
-
-  .nail-story-sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-    height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  /* ============ SCROLL BACKGROUND (full-page photo crossfade) ============ */
+  .bg-scroll {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
     overflow: hidden;
     background: var(--cream);
   }
 
-  @media (max-width: 900px) {
-    /* The fixed nav overlaps the top of this sticky, vertically-centered
-       section. Padding pushes the centered content down clear of it. */
-    .nail-story-sticky {
-      padding-top: 92px;
-      padding-bottom: 16px;
-    }
+  .bg-scroll-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: opacity;
   }
 
-  .nail-story-inner {
-    max-width: 1100px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0 clamp(24px, 6vw, 96px);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: clamp(24px, 6vw, 80px);
+  .bg-scroll-img.is-active { opacity: 1; }
+
+  .bg-scroll-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(180deg,
+      rgba(11,19,32,0.38) 0%,
+      rgba(253,251,247,0.56) 45%,
+      rgba(253,251,247,0.64) 100%);
+    transition: background 0.8s ease;
   }
 
-  @media (max-width: 900px) {
-    .nail-story-inner {
-      flex-direction: column;
-      justify-content: center;
-      gap: 28px;
-      text-align: center;
-    }
-  }
-
-  .nail-story-copy { max-width: 420px; }
-
-  @media (max-width: 900px) {
-    .nail-story-copy { max-width: 480px; }
-  }
-
-  .nail-story-heading {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2rem, 4vw, 3rem);
-    line-height: 1.15;
-    margin: 10px 0 18px;
-    letter-spacing: -0.01em;
-  }
-
-  .nail-story-sub {
-    color: rgba(11,19,32,0.7);
-    font-size: 15px;
-    line-height: 1.6;
-    margin-bottom: 28px;
-  }
-
-  .nail-story-caption {
-    font-size: 13px;
-    letter-spacing: 0.02em;
-    color: rgba(11,19,32,0.75);
-    min-height: 20px;
-    margin-bottom: 18px;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .nail-progress {
-    display: flex;
-    gap: 10px;
-  }
-
-  @media (max-width: 900px) {
-    .nail-progress { justify-content: center; }
-  }
-
-  .nail-progress .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    border: 1px solid rgba(11,19,32,0.3);
-    background: transparent;
-    transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
-  }
-
-  .nail-progress .dot.done {
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-
-  .nail-progress .dot.current {
-    border-color: var(--ink);
-    transform: scale(1.25);
-  }
-
-  .nail-story-figure {
-    flex-shrink: 0;
-    width: min(300px, 34vw);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 30px 70px rgba(11,19,32,0.18);
-    background: var(--tan);
-  }
-
-  @media (max-width: 900px) {
-    .nail-story-figure {
-      width: min(240px, 58vw);
-      max-height: 46vh;
-    }
-  }
-
-  .nail-photo-svg {
-    width: 100%;
-    height: auto;
-    display: block;
-  }
-
-  /* The base photo (skin included) is always shown in full, natural colour -
-     it is never touched. A second copy of the SAME photo sits on top with a
-     subtle matte/desaturated filter, but an SVG mask keeps it hidden almost
-     everywhere: it is only visible inside 5 small rotated ellipses, one per
-     nail, each hand-fitted to that nail's real position/size/angle in the
-     photo. Scrolling shrinks each ellipse to nothing, so the matte "before"
-     patch recedes and the nail's real painted colour (already in the base
-     photo) is what's left showing. Skin pixels are never masked or altered. */
-  .nail-photo-matte {
-    filter: saturate(0.3) brightness(0.94) contrast(0.97);
-  }
-
-  #nail-mask ellipse {
-    transition: rx 0.15s linear, ry 0.15s linear;
-  }
-
-  @supports (animation-timeline: view()) {
-    .nail-photo-svg {
-      animation: nail-figure-intro linear both;
-      animation-timeline: view(block);
-      animation-range: entry 0% cover 25%;
-    }
-  }
-
-  @keyframes nail-figure-intro {
-    from { opacity: 0.55; transform: scale(0.94); }
-    to { opacity: 1; transform: scale(1); }
+  /* Once the user scrolls past the hero, the wash goes heavier/cream so the
+     rest of the page (services copy, portfolio/booking margins) stays calm
+     and legible - the photo becomes a quiet backdrop rather than a hero
+     moment there. */
+  .bg-scroll-overlay.is-deep {
+    background: linear-gradient(180deg,
+      rgba(253,251,247,0.8) 0%,
+      rgba(253,251,247,0.88) 45%,
+      rgba(253,251,247,0.92) 100%);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    #nail-mask ellipse { transition: none; }
-    .nail-photo-svg { animation: none !important; }
+    .bg-scroll-img { transition: none; }
+    .bg-scroll-overlay { transition: none; }
   }
 
   /* ============ PORTFOLIO ============ */
@@ -386,11 +265,11 @@
     --nav-bg: #0B1320;
     --hair-on-navy: rgba(253,251,247,0.1);
     --sans: 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --serif: 'Playfair Display', Georgia, serif;
+    --serif: 'Cinzel', 'Playfair Display', Georgia, serif;
   }
 
   #portfolio {
-    background: var(--tan);
+    background: rgba(234,227,217,0.93); /* tan, slightly translucent so the scroll backdrop still bleeds through the margins */
     padding: clamp(60px, 10vw, 120px) clamp(24px, 5vw, 80px);
   }
 
@@ -476,7 +355,7 @@
 
   /* ============ BOOKING ============ */
   #booking {
-    background: var(--nav-bg);
+    background: rgba(11,19,32,0.93); /* navy, slightly translucent so the scroll backdrop still bleeds through the margins */
     color: var(--cream);
     padding: clamp(64px, 10vw, 120px) clamp(24px, 5vw, 80px);
     border-top: 1px solid var(--hair-on-navy);
@@ -644,7 +523,7 @@
 
   /* ============ FOOTER ============ */
   footer {
-    background: var(--nav-bg);
+    background: rgba(11,19,32,0.93); /* navy, slightly translucent so the scroll backdrop still bleeds through the margins */
     color: var(--cream);
     padding: clamp(48px, 8vw, 80px) clamp(24px, 5vw, 80px);
     border-top: 1px solid var(--hair-on-navy);
@@ -755,6 +634,20 @@
 </head>
 <body>
 
+<!-- ============ SCROLL BACKGROUND: full-page photo crossfade ============
+     A fixed, full-bleed layer of real macro/POV manicure photographs that
+     crossfades as the whole page scrolls (see script near the closing body
+     tag). Only whole-image opacity ever changes - no masking, no per-pixel
+     compositing - so every frame is a complete, real photograph. -->
+<div id="bg-scroll" class="bg-scroll" aria-hidden="true">
+  <div class="bg-scroll-img is-active" style="background-image:url('https://images.unsplash.com/photo-1690749138086-7422f71dc159?crop=entropy&amp;cs=srgb&amp;fm=jpg&amp;q=80&amp;w=1600')" data-bg="https://images.unsplash.com/photo-1690749138086-7422f71dc159?crop=entropy&cs=srgb&fm=jpg&q=80&w=1600"></div>
+  <div class="bg-scroll-img" data-bg="https://images.unsplash.com/photo-1632345031435-8727f6897d53?crop=entropy&cs=srgb&fm=jpg&q=80&w=1600"></div>
+  <div class="bg-scroll-img" data-bg="https://images.unsplash.com/photo-1457972729786-0411a3b2b626?crop=entropy&cs=srgb&fm=jpg&q=80&w=1600"></div>
+  <div class="bg-scroll-img" data-bg="https://images.unsplash.com/photo-1753285310651-6974a839c992?crop=entropy&cs=srgb&fm=jpg&q=80&w=1600"></div>
+  <div class="bg-scroll-img" data-bg="https://images.unsplash.com/photo-1648844421753-351afd50486a?crop=entropy&cs=srgb&fm=jpg&q=80&w=1600"></div>
+  <div class="bg-scroll-overlay"></div>
+</div>
+
 <div id="splash" role="presentation" aria-hidden="true">
   <p class="splash-word">Leo Nails<span class="wordmark-dot">.</span></p>
 </div>
@@ -807,7 +700,7 @@
     <p class="eyebrow" aria-hidden="true">EST. 2019 · MANCHESTER</p>
     <p class="text-ink/60 text-xs uppercase tracking-[2.75px] mt-2 animate-fade-rise" style="animation-delay: 120ms">BY APPOINTMENT ONLY</p>
     <h1 id="hero-title" class="font-serif text-4xl md:text-6xl lg:text-7xl leading-[1.1] tracking-tight mt-6 animate-fade-rise" style="animation-delay: 240ms">
-      Where unhurried hands<br>shape colour into quiet art
+      Every nail earns its own<br>quiet moment in the chair
     </h1>
     <p class="text-ink/70 text-base md:text-lg max-w-2xl mx-auto mt-6 leading-relaxed animate-fade-rise" style="animation-delay: 360ms">
       A quiet Manchester atelier, where every stroke is hand-painted and unhurried.
@@ -823,168 +716,8 @@
   </div>
 </section>
 
-<!-- ============ SIGNATURE FEATURE: scroll-driven nail-painting hand ============ -->
-<section id="nail-story" class="nail-story" aria-label="Scroll to watch a real manicure get painted, nail by nail">
-  <div class="nail-story-track">
-    <div class="nail-story-sticky">
-      <div class="nail-story-inner">
-        <div class="nail-story-copy">
-          <p class="eyebrow" aria-hidden="true">A QUIET RITUAL</p>
-          <h2 class="nail-story-heading">Watch the colour find its place.</h2>
-          <p class="nail-story-sub">One shade, five fingers, applied at an unhurried pace. Keep scrolling and colour settles into each nail in turn, exactly the way it happens in the chair.</p>
-          <p class="nail-story-caption" id="nail-caption" aria-live="polite">Scroll to begin.</p>
-          <div class="nail-progress" aria-hidden="true">
-            <span class="dot" data-nail="thumb"></span>
-            <span class="dot" data-nail="index"></span>
-            <span class="dot" data-nail="middle"></span>
-            <span class="dot" data-nail="ring"></span>
-            <span class="dot" data-nail="pinky"></span>
-          </div>
-        </div>
-        <div class="nail-story-figure">
-          <svg class="nail-photo-svg" viewBox="0 0 1200 1800" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Photograph of a hand; each fingernail's colour settles in as you scroll, the rest of the photo stays untouched">
-            <defs>
-              <!-- Tight feather: opaque core out to 90% of each ellipse's own
-                   radius, fading to fully transparent by 100%. Because this
-                   gradient uses objectBoundingBox units (the default), it
-                   automatically stretches to match each ellipse's own rx/ry,
-                   so the feather always hugs that nail's actual silhouette
-                   instead of spreading a generic circular glow. -->
-              <radialGradient id="tightFeather" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="90%" stop-color="#ffffff"/>
-                <stop offset="100%" stop-color="#000000"/>
-              </radialGradient>
-              <mask id="nail-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="1800">
-                <!-- Default: black (hidden) everywhere, so the matte layer
-                     above is invisible and skin is never touched. Each
-                     ellipse below is hand-fitted to one nail's real position,
-                     size and rotation, and shrinks to nothing on scroll. -->
-                <rect x="0" y="0" width="1200" height="1800" fill="#000000"/>
-                <ellipse id="hole-thumb"  cx="834" cy="807" rx="52" ry="42" transform="rotate(12 834 807)" fill="url(#tightFeather)"/>
-                <ellipse id="hole-index"  cx="764" cy="522" rx="38" ry="58" transform="rotate(18 764 522)" fill="url(#tightFeather)"/>
-                <ellipse id="hole-middle" cx="614" cy="412" rx="40" ry="56" transform="rotate(6 614 412)" fill="url(#tightFeather)"/>
-                <ellipse id="hole-ring"   cx="466" cy="515" rx="40" ry="52" transform="rotate(-18 466 515)" fill="url(#tightFeather)"/>
-                <ellipse id="hole-pinky"  cx="329" cy="831" rx="42" ry="38" transform="rotate(48 329 831)" fill="url(#tightFeather)"/>
-              </mask>
-            </defs>
 
-            <!-- Base layer: the real photo, full natural colour, untouched. -->
-            <image href="https://images.unsplash.com/photo-1604902396830-aca29e19b067?crop=entropy&amp;cs=srgb&amp;fm=jpg&amp;q=85&amp;w=1200" x="0" y="0" width="1200" height="1800" preserveAspectRatio="xMidYMid slice"/>
-            <!-- Matte overlay: same photo, subtly desaturated, visible only
-                 inside the 5 shrinking nail ellipses above. -->
-            <image href="https://images.unsplash.com/photo-1604902396830-aca29e19b067?crop=entropy&amp;cs=srgb&amp;fm=jpg&amp;q=85&amp;w=1200" x="0" y="0" width="1200" height="1800" preserveAspectRatio="xMidYMid slice" mask="url(#nail-mask)" class="nail-photo-matte"/>
-          </svg>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<script>
-  (function () {
-    'use strict';
-
-    // Each nail's ellipse (position, half-width, half-height, rotation) was
-    // measured directly off the source photo's pixels - not eyeballed - by
-    // sampling the image on an offscreen canvas and reading the nail's real
-    // bounding box per finger, then verified visually at multiple scroll
-    // depths in devtools. rx/ry here are each ellipse's full (unpainted) size;
-    // it shrinks toward 0 as that nail's colour "settles in".
-    var NAILS = [
-      { id: 'thumb',  label: 'the thumb',         rx: 52, ry: 42 },
-      { id: 'index',  label: 'the index finger',  rx: 38, ry: 58 },
-      { id: 'middle', label: 'the middle finger', rx: 40, ry: 56 },
-      { id: 'ring',   label: 'the ring finger',   rx: 40, ry: 52 },
-      { id: 'pinky',  label: 'the pinky',         rx: 42, ry: 38 }
-    ];
-    var SHADE = 'Rose Quartz';
-
-    var track = document.querySelector('.nail-story-track');
-    var caption = document.getElementById('nail-caption');
-    var dots = document.querySelectorAll('.nail-progress .dot');
-    var holeEls = NAILS.map(function (n) {
-      return document.getElementById('hole-' + n.id);
-    });
-
-    if (!track || !caption) return;
-
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduceMotion) {
-      NAILS.forEach(function (n, i) {
-        if (holeEls[i]) { holeEls[i].setAttribute('rx', 0); holeEls[i].setAttribute('ry', 0); }
-      });
-      dots.forEach(function (d) { d.classList.add('done'); });
-      caption.textContent = SHADE + '. Five fingers, one quiet finish.';
-      return;
-    }
-
-    var active = false;
-    var ticking = false;
-
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) { active = entry.isIntersecting; });
-      if (active) requestTick();
-    }, { threshold: 0 });
-    io.observe(track);
-
-    function requestTick() {
-      if (!ticking) {
-        window.requestAnimationFrame(update);
-        ticking = true;
-      }
-    }
-
-    window.addEventListener('scroll', function () {
-      if (active) requestTick();
-    }, { passive: true });
-
-    function update() {
-      ticking = false;
-
-      var rect = track.getBoundingClientRect();
-      var total = track.offsetHeight - window.innerHeight;
-      var scrolled = -rect.top;
-      var fraction = total > 0 ? scrolled / total : 0;
-      fraction = Math.min(1, Math.max(0, fraction));
-
-      var scaled = fraction * NAILS.length;
-      var activeIndex = Math.min(NAILS.length - 1, Math.floor(scaled));
-      var localT = Math.min(1, Math.max(0, scaled - activeIndex));
-
-      NAILS.forEach(function (n, i) {
-        var el = holeEls[i];
-        if (!el) return;
-        // paintedT: 0 = untouched (matte ellipse full size), 1 = fully painted
-        // (ellipse shrunk to nothing, real colour showing).
-        var paintedT = i < activeIndex ? 1 : (i > activeIndex ? 0 : localT);
-        var remaining = 1 - paintedT;
-        el.setAttribute('rx', (remaining * n.rx).toFixed(1));
-        el.setAttribute('ry', (remaining * n.ry).toFixed(1));
-      });
-
-      var cur = NAILS[activeIndex];
-
-      dots.forEach(function (d, i) {
-        d.classList.toggle('done', i < activeIndex || (i === activeIndex && localT >= 0.98));
-        d.classList.toggle('current', i === activeIndex && localT < 0.98);
-      });
-
-      if (fraction <= 0) {
-        caption.textContent = 'Scroll to begin.';
-      } else if (fraction >= 1) {
-        caption.textContent = SHADE + '. Five fingers, one quiet finish.';
-      } else {
-        caption.textContent = 'Painting ' + cur.label + '. ' + SHADE + '.';
-      }
-    }
-
-    update();
-  })();
-</script>
-
-<section class="relative bg-tan overflow-hidden" aria-label="Atelier highlights">
+<section class="relative overflow-hidden" aria-label="Atelier highlights">
   <div class="marquee" aria-hidden="true">
     <div class="marquee-content">
       <span>Hand-painted</span><span class="divider">◈</span>
@@ -1250,6 +983,87 @@
         heroContent.style.animation = '';
       }
     });
+  })();
+</script>
+
+<script>
+  (function () {
+    'use strict';
+
+    var container = document.getElementById('bg-scroll');
+    if (!container) return;
+
+    var images = container.querySelectorAll('.bg-scroll-img');
+    var overlay = container.querySelector('.bg-scroll-overlay');
+    var count = images.length;
+    if (!count) return;
+
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Images beyond the first were only given a data-bg attribute in markup
+    // (not a live background-image) so the initial paint isn't competing with
+    // extra network requests. Assign the rest shortly after load, before the
+    // user is likely to have scrolled far enough to need them.
+    function loadDeferredImages() {
+      images.forEach(function (el) {
+        var url = el.getAttribute('data-bg');
+        if (url && !el.style.backgroundImage) {
+          el.style.backgroundImage = "url('" + url + "')";
+        }
+      });
+    }
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(loadDeferredImages, { timeout: 2000 });
+    } else {
+      window.setTimeout(loadDeferredImages, 600);
+    }
+
+    if (reduceMotion) {
+      // Skip the crossfade animation entirely; just show the first photo
+      // with the calmer "deep" overlay so the page still reads intentionally.
+      if (overlay) overlay.classList.add('is-deep');
+      return;
+    }
+
+    var currentIndex = 0;
+    var isDeep = false;
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+
+      var doc = document.documentElement;
+      var maxScroll = doc.scrollHeight - window.innerHeight;
+      var fraction = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      fraction = Math.min(1, Math.max(0, fraction));
+
+      var targetIndex = Math.min(count - 1, Math.floor(fraction * count));
+      if (targetIndex !== currentIndex) {
+        images[currentIndex].classList.remove('is-active');
+        images[targetIndex].classList.add('is-active');
+        currentIndex = targetIndex;
+      }
+
+      // Hero gets the vivid, cinematic version of the backdrop; past that
+      // first viewport the wash goes heavier so body copy stays effortless
+      // to read for the rest of the page.
+      var deep = window.scrollY > window.innerHeight * 0.85;
+      if (deep !== isDeep) {
+        if (overlay) overlay.classList.toggle('is-deep', deep);
+        isDeep = deep;
+      }
+    }
+
+    function requestTick() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', requestTick, { passive: true });
+    window.addEventListener('resize', requestTick, { passive: true });
+    update();
   })();
 </script>
 
