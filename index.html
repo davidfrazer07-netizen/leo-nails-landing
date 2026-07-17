@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Leo Nails | Manchester Nail Atelier</title>
-<meta name="description" content="Leo Nails, a premium nail atelier in Manchester. Hand-painted nail art, gel manicures, acrylic extensions and luxury pedicures, by appointment only.">
+<meta name="description" content="Leo Nails, a premium nail atelier in Manchester. Hand-painted nail art, gel manicures and acrylic extensions, by appointment only.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,11 +22,21 @@
 
   * { box-sizing: border-box; }
 
-  html { scroll-behavior: smooth; }
+  /* Explicit cream fallback on the root canvas so mobile overscroll/bounce
+     (rubber-banding past the top or bottom of the document) reveals the
+     site's cream instead of the browser default white. Deliberately only on
+     html, not body: giving body its own opaque background-color paints over
+     (hides) the fixed, negative z-index .bg-scroll photo layer in this
+     browser's compositing order, even though it sits at a "lower" z-index.
+     html's background alone backstops the canvas without that side effect. */
+  html {
+    background-color: var(--cream);
+    scroll-behavior: smooth;
+  }
 
   body {
     font-family: 'Outfit', sans-serif;
-    background: transparent; /* the fixed .bg-scroll photo layer supplies the page backdrop */
+    background-color: transparent; /* keep transparent - see note above */
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -35,12 +45,22 @@
 
   .font-serif { font-family: 'Cinzel', 'Playfair Display', serif; }
 
-  /* Wordmark trailing period, styled smaller and lighter, matching the
-     reference site's "Leo Nails." treatment. */
+  /* Wordmark trailing mark: in place of a plain typographic period, the dot
+     above the "i" in "Nails" is replaced by a tiny inline SVG painted-nail
+     glyph, a small brand touch that still reads cleanly at nav-bar size. */
   .wordmark-dot {
-    font-size: 0.7em;
-    opacity: 0.55;
-    margin-left: 0.02em;
+    display: inline-flex;
+    width: 0.42em;
+    height: 0.42em;
+    margin-left: 0.06em;
+    vertical-align: 0.48em;
+  }
+
+  .wordmark-dot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
 
   .text-cream { color: var(--cream); }
@@ -238,21 +258,22 @@
     z-index: 1;
     pointer-events: none;
     background: linear-gradient(180deg,
-      rgba(11,19,32,0.38) 0%,
-      rgba(253,251,247,0.56) 45%,
-      rgba(253,251,247,0.64) 100%);
+      rgba(11,19,32,0.34) 0%,
+      rgba(253,251,247,0.34) 45%,
+      rgba(253,251,247,0.42) 100%);
     transition: background 0.8s ease;
   }
 
   /* Once the user scrolls past the hero, the wash goes heavier/cream so the
      rest of the page (services copy, portfolio/booking margins) stays calm
      and legible - the photo becomes a quiet backdrop rather than a hero
-     moment there. */
+     moment there. Still meaningfully lighter than before: the photo's own
+     tones should read through, not get flattened to near-solid cream. */
   .bg-scroll-overlay.is-deep {
     background: linear-gradient(180deg,
-      rgba(253,251,247,0.8) 0%,
-      rgba(253,251,247,0.88) 45%,
-      rgba(253,251,247,0.92) 100%);
+      rgba(253,251,247,0.62) 0%,
+      rgba(253,251,247,0.7) 45%,
+      rgba(253,251,247,0.76) 100%);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -649,7 +670,7 @@
 </div>
 
 <div id="splash" role="presentation" aria-hidden="true">
-  <p class="splash-word">Leo Nails<span class="wordmark-dot">.</span></p>
+  <p class="splash-word">Leo Nails<span class="wordmark-dot" aria-hidden="true"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></p>
 </div>
 <script>
   (function () {
@@ -679,7 +700,7 @@
 </script>
 
 <nav class="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-5 transition-all duration-300" id="nav" role="navigation" aria-label="Main navigation">
-  <a href="#" class="text-ink font-serif text-xl md:text-2xl tracking-tight" aria-label="Leo Nails home">Leo Nails<span class="wordmark-dot">.</span></a>
+  <a href="#" class="text-ink font-serif text-xl md:text-2xl tracking-tight" aria-label="Leo Nails home">Leo Nails<span class="wordmark-dot" aria-hidden="true"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></a>
   <div class="hidden md:flex items-center gap-10">
     <a href="#services" class="text-ink/70 text-xs uppercase tracking-[2.75px] transition-colors hover:text-ink">SERVICES</a>
     <a href="#portfolio" class="text-ink/70 text-xs uppercase tracking-[2.75px] transition-colors hover:text-ink">PORTFOLIO</a>
@@ -697,9 +718,7 @@
   </div>
 
   <div class="relative max-w-5xl w-full text-center" id="hero-content">
-    <p class="eyebrow" aria-hidden="true">EST. 2019 · MANCHESTER</p>
-    <p class="text-ink/60 text-xs uppercase tracking-[2.75px] mt-2 animate-fade-rise" style="animation-delay: 120ms">BY APPOINTMENT ONLY</p>
-    <h1 id="hero-title" class="font-serif text-4xl md:text-6xl lg:text-7xl leading-[1.1] tracking-tight mt-6 animate-fade-rise" style="animation-delay: 240ms">
+    <h1 id="hero-title" class="font-serif text-4xl md:text-6xl lg:text-7xl leading-[1.1] tracking-tight animate-fade-rise" style="animation-delay: 240ms">
       Every nail earns its own<br>quiet moment in the chair
     </h1>
     <p class="text-ink/70 text-base md:text-lg max-w-2xl mx-auto mt-6 leading-relaxed animate-fade-rise" style="animation-delay: 360ms">
@@ -737,11 +756,11 @@
 </section>
 
 <section id="services" class="px-6 py-20 md:py-28" aria-labelledby="services-heading">
-  <div class="max-w-6xl mx-auto">
+  <div class="max-w-5xl mx-auto">
     <p class="eyebrow text-center" aria-hidden="true">⟶ 01 / SERVICES</p>
     <h2 id="services-heading" class="font-serif text-3xl md:text-5xl leading-tight tracking-tight text-center mt-4">A short list, done well.</h2>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-16" role="list">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-16" role="list">
       <article class="service-card group" role="listitem">
         <div class="aspect-[6/7] overflow-hidden rounded-xl bg-cream border border-hairline">
           <img src="https://images.unsplash.com/photo-1688583417757-9060cba25399?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200" alt="Close-up of a hand-painted gel manicure" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
@@ -775,18 +794,6 @@
           <h3 class="font-serif text-xl md:text-2xl">Signature Nail Art</h3>
           <p class="text-ink/60 text-sm mt-1">75 MIN · £55</p>
           <p class="text-ink/70 text-sm mt-3 leading-relaxed">One-of-a-kind compositions painted brushstroke by brushstroke.</p>
-        </div>
-      </article>
-
-      <article class="service-card group" role="listitem">
-        <div class="aspect-[6/7] overflow-hidden rounded-xl bg-cream border border-hairline">
-          <img src="https://images.unsplash.com/photo-1610992015836-7c249d75782d?crop=entropy&cs=srgb&fm=jpg&q=85&w=1200" alt="Hand resting after a luxury pedicure and manicure finish" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-        </div>
-        <div class="mt-5 text-center">
-          <p class="text-ink/40 text-xs uppercase tracking-[2.75px] mb-1">04</p>
-          <h3 class="font-serif text-xl md:text-2xl">Luxury Pedicure</h3>
-          <p class="text-ink/60 text-sm mt-1">60 MIN · £38</p>
-          <p class="text-ink/70 text-sm mt-3 leading-relaxed">Deep renewal for feet that carry you, finished in your chosen hue.</p>
         </div>
       </article>
     </div>
@@ -862,7 +869,6 @@
             <option value="Gel Manicure">Gel Manicure</option>
             <option value="Acrylic Extensions">Acrylic Extensions</option>
             <option value="Signature Nail Art">Signature Nail Art</option>
-            <option value="Luxury Pedicure">Luxury Pedicure</option>
           </select>
         </div>
       </div>
@@ -932,7 +938,7 @@
 
 <footer role="contentinfo">
   <div class="footer-inner">
-    <p class="footer-wordmark">Leo Nails<span class="wordmark-dot">.</span></p>
+    <p class="footer-wordmark">Leo Nails<span class="wordmark-dot" aria-hidden="true"><svg viewBox="7 3 10 18" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="4" width="8" height="16" rx="4" ry="4" fill="currentColor"/><ellipse cx="12" cy="7" rx="3" ry="3" fill="#C9899B"/></svg></span></p>
     <p class="footer-copyright">© 2026 · MANCHESTER, UNITED KINGDOM</p>
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="#" class="footer-link">INSTAGRAM</a>
